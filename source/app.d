@@ -87,7 +87,7 @@ void main() {
 		auto high = levels[0]+levels[255];
 		auto center = k.compose(Radian(0.5), Radian(0.5));
 		auto p = uv - center + offset * sub * k.literal!Radian(Radian(1) / WINDOW_W * Radian(16));
-		auto distv = (k.length(p) * Radian(2)).clamp(Radian.zero, Radian.one);
+		auto distv = k.pow((k.length(p) * Radian(2)).clamp(Radian.zero, Radian.one), (k.one+sub));
 		
 		auto angle = (k.atan2(p.component!"x", Radian.zero-p.component!"y") / Radian(6.283185307179586) + Radian.one) * Radian(0.5);
 		auto levelIndex = (angle * Radian(BARNUM)).clamp(Radian.zero, BARNUM - Radian(1)).opCast!int;
@@ -145,11 +145,11 @@ void main() {
 			rand *= 92370;
 			rand += 3242938746;
 			rand %= 194652042630542;
-			random.x = Radian((Radian(rand) / Radian(10000)) % Radian(1));
+			random.x = Radian((Radian(rand) / Radian(10000)) % Radian(2)) - Radian(1);
 			rand *= 92370;
 			rand += 3242938746;
 			rand %= 194652042630542;
-			random.y = Radian((Radian(rand) / Radian(10000)) % Radian(1));
+			random.y = Radian((Radian(rand) / Radian(10000)) % Radian(2)) - Radian(1);
 
 			pollCava();
 			BeginDrawing();
