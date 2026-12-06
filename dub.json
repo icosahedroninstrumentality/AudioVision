@@ -14,6 +14,6 @@
 	"description": "Audio visualizer app",
 	"dependencies": {
 		"raylib-d": "~>5.5.3",
-		"jitkernel": "~>2026.20.2"
+		"jitkernel": "~>2026.22.1"
 	}
 }

@@ -79,8 +79,8 @@ ulong rand = 19230281737;
 jitkernel.Vector2 random = jitkernel.Vector2(Radian.zero, Radian.zero);
 
 void main() {
-	Kernel blob = new Kernel((Kernel k) {
-		KernelStored!(Radian[]) levels = k.link!(Radian[])(bars, BARNUMi);
+	Kernel!(Radian[]) blob = new Kernel!(Radian[])((Kernel!(Radian[]) k, ref Vector4 area, ref Radian[] data) {
+		KernelStored!(Radian[]) levels = k.link!(Radian[])(data, BARNUMi);
 		KernelStored!Vector2 offset = k.link(random);
 		auto uv = k.uv;
 		auto sub = levels[117]+levels[138];
@@ -157,7 +157,7 @@ void main() {
 
 			if (bars.length == BARNUMi) {
 				jitkernel.Texture.clearRaw(jitkernel.Vector4.zero);
-				blob.draw(jitkernel.Texture.raw, jitkernel.Texture.screen.rect);
+				blob.draw(jitkernel.Texture.raw, jitkernel.Texture.screen.rect, bars);
 			}
 			EndDrawing();
 		}
