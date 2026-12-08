@@ -9,6 +9,7 @@ import jitkernel;
 
 import core.sys.posix.unistd;
 import core.sys.posix.fcntl : fcntl, F_SETFL, O_NONBLOCK;
+import core.sys.windows.dlgs;
 
 enum WINDOW_W = Radian(256);
 enum WINDOW_H = Radian(256);
@@ -18,6 +19,7 @@ enum BARNUM = Radian(BARNUMi);
 
 int barsCount;
 Radian[] bars = new Radian[256];
+Radian volume = Radian(0);
 
 ProcessPipes cavaPipe;
 
@@ -64,15 +66,20 @@ void pollCava () { try {
 	if (line.length == 0) return;
 
 	int idx = 0;
+	Radian totalLevels = Radian(0);
 	foreach (token; splitter(line, ';')) {
 		if (token.length == 0) continue;
 		try {
 			if (idx < bars.length) {
 				bars[idx] = Radian(to!float(token)) / MAX_BAR_VALUE;
+				totalLevels += bars[idx];
 				idx++;
 			} else break;
 		} catch (Exception) { }
 	}
+	totalLevels /= Radian(bars.length);
+	totalLevels = Radian(pow(totalLevels.raw, 0.1f));
+	volume = totalLevels;
 } catch (Exception e) {}}
 
 ulong rand = 19230281737;
@@ -82,6 +89,7 @@ void main() {
 	Kernel!(Radian[]) blob = new Kernel!(Radian[])((Kernel!(Radian[]) k, ref Vector4 area, ref Radian[] data) {
 		KernelStored!(Radian[]) levels = k.link!(Radian[])(data, BARNUMi);
 		KernelStored!Vector2 offset = k.link(random);
+		auto _volume = k.link(volume);
 		auto uv = k.uv;
 		auto sub = levels[117]+levels[138];
 		auto high = levels[0]+levels[255];
@@ -98,7 +106,7 @@ void main() {
 
 		auto l = Radian.one - k.pow(Radian.one - level, k.pi);
 		auto d = k.pow(invdist, Radian.two);
-		auto burst = k.pow(d, Radian(5) - (l+sub) * Radian.two);
+		auto burst = k.pow(d, Radian(5) - (l+sub) * Radian.two) * _volume;
 		auto star = burst + d * l * Radian.two - sub;
 		auto hue = level + Radian(.1) - sub + high * Radian(2);
 		auto rgb = (k.compose(
